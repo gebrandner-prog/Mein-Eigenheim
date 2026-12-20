@@ -1,5 +1,5 @@
 // Offline-Speicher für „Mein Eigenheim“ (Web-Version). Bei jeder Veröffentlichung wird VERSION erhöht.
-const VERSION = "eigenheim-v2";
+const VERSION = "eigenheim-v3";
 const DATEIEN = ["./", "index.html", "manifest.webmanifest", "apple-touch-icon.png", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {

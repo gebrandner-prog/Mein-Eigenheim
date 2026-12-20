@@ -3205,6 +3205,9 @@ function ladePdfJs() {
   return new Promise((res, rej) => {
     const s = document.createElement("script");
     s.src = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js";
+    // Prüfsumme: Der Browser lehnt die Datei ab, falls sie auf dem Server verändert wurde
+    s.integrity = "sha512-q+4liFwdPC/bNdhUpZx6aXDx/h77yEQtn4I1slHydcbZK34nLaR3cAeYSJshoxIOq3mjEf7xJE8YWIUHMn+oCQ==";
+    s.crossOrigin = "anonymous";
     s.onload = () => {
       window.pdfjsLib.GlobalWorkerOptions.workerSrc =
         "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
@@ -3224,6 +3227,8 @@ function ladeTesseract() {
   return new Promise((res, rej) => {
     const s = document.createElement("script");
     s.src = "https://cdnjs.cloudflare.com/ajax/libs/tesseract.js/5.1.1/tesseract.min.js";
+    s.integrity = "sha512-mpQLT7yiRJ06RkhNTYhVnvvr3c71il3h+wEI16ICc+fnFHxrBRoJrMmDJ8iBY04+U/FgTj7xah5Vbltq5pg+aQ==";
+    s.crossOrigin = "anonymous";
     s.onload = () => res(window.Tesseract);
     s.onerror = () => rej(new Error("Texterkennung konnte nicht geladen werden – bitte Internetverbindung prüfen"));
     document.head.appendChild(s);
