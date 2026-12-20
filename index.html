@@ -844,6 +844,21 @@ button { font-family: inherit; }
   margin-bottom: 16px;
 }
 
+.pos-layout { display: flex; flex-direction: column; gap: 16px; }
+.pos-liste { display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 14px; border-bottom: 1px solid var(--linie); }
+.pos-wahl { display: flex; flex-direction: column; align-items: flex-start; gap: 1px; text-align: left; padding: 7px 12px; border: 1px solid var(--linie); border-radius: 8px; background: transparent; color: var(--tinte); font: inherit; cursor: pointer; }
+.pos-wahl:hover { background: var(--hover); }
+.pos-wahl.aktiv { background: var(--papier-tief); border-color: var(--akzent); font-weight: 600; }
+.pos-wahl small { font-weight: 400; color: var(--tinte-weich); font-size: .75rem; }
+.pos-detail-kopf { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+.pos-detail-kopf h4 { margin: 0; font-size: 1.05rem; }
+.pos-aktionen { display: flex; gap: 8px; }
+.pos-kennzahlen { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; margin-bottom: 18px; }
+.pos-kennzahlen > div { display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; background: var(--papier-tief); border-radius: 8px; }
+.pos-kennzahlen span, .pos-kennzahlen small { font-size: .76rem; color: var(--tinte-weich); }
+.pos-kennzahlen b { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.pos-hinweis { font-size: .82rem; color: var(--tinte-weich); margin: -6px 0 12px; }
+.link-knopf { border: 0; background: none; padding: 0; color: var(--akzent); font: inherit; cursor: pointer; text-decoration: underline; }
 .kosten-panel-kopf h3 {
   font-family: var(--schrift-display);
   font-size: 1.25rem;
@@ -1697,7 +1712,8 @@ html.mac-app .view.aktiv { animation: none; }
       </label>
     </div>
     <label>Bezeichnung der Position
-      <input type="text" id="kosten-bezeichnung" placeholder="z. B. Stromrechnung, Netflix, Einspeisevergütung …">
+      <input type="text" id="kosten-bezeichnung" list="kosten-bezeichnungen" autocomplete="off" placeholder="z. B. Stromrechnung, ORF-Beitrag, Einspeisevergütung …">
+      <datalist id="kosten-bezeichnungen"></datalist>
     </label>
     <label>Kosten (€) – Gutschriften als Minusbetrag, z. B. −240
       <input type="number" id="kosten-betrag" step="0.01" required>
@@ -2619,6 +2635,99 @@ document.getElementById("hausfoto-datei").addEventListener("change", async (e) =
 // ===== Kosten erfassen =====
 let aktiveKategorie = "strom";
 let kostenBearbeitungId = null; // ID der Position, die gerade bearbeitet wird
+let kostenAnsicht = "jahr";       // "jahr" = nach Jahren, "position" = einzelne Position über die Jahre
+let kostenPosition = null;        // gewählte Position (Schlüssel) in der Positionsansicht
+
+// Positionen über die Jahre: gleiche Bezeichnung = gleiche Position („ORF-Beitrag“ = „ORF Beitrag“)
+function positionsSchluessel(name) { return (name || "").toLowerCase().replace(/[^a-z0-9äöüß]+/g, ""); }
+function kostenPositionen(liste) {
+  const m = new Map();
+  for (const e of liste) {
+    const key = positionsSchluessel(e.bezeichnung) || "—";
+    if (!m.has(key)) m.set(key, { key, name: e.bezeichnung || "(ohne Bezeichnung)", eintraege: [] });
+    m.get(key).eintraege.push(e);
+  }
+  for (const p of m.values()) {
+    p.eintraege.sort((a, b) => a.jahr - b.jahr);
+    p.name = p.eintraege[p.eintraege.length - 1].bezeichnung || p.name;   // jüngste Schreibweise anzeigen
+    const nachJahr = new Map();
+    for (const e of p.eintraege) {
+      const j = nachJahr.get(e.jahr) || { jahr: e.jahr, kosten: 0, verbrauch: 0, anzahl: 0 };
+      j.kosten += e.kosten || 0; j.verbrauch += e.verbrauch || 0; j.anzahl++;
+      nachJahr.set(e.jahr, j);
+    }
+    p.jahre = [...nachJahr.values()].sort((a, b) => a.jahr - b.jahr);
+    p.letztes = p.jahre[p.jahre.length - 1];
+  }
+  return [...m.values()].sort((a, b) => b.letztes.jahr - a.letztes.jahr || Math.abs(b.letztes.kosten) - Math.abs(a.letztes.kosten));
+}
+function pfeilProzent(neu, alt) {
+  if (alt == null || !alt) return "";
+  const p = ((neu - alt) / Math.abs(alt)) * 100;
+  if (Math.abs(p) < 0.05) return '<span class="delta-neutral">± 0 %</span>';
+  return `<span class="${p > 0 ? "delta-plus" : "delta-minus"}">${p > 0 ? "▲" : "▼"} ${fmtZahl(Math.abs(Math.round(p * 10) / 10))} %</span>`;
+}
+
+function kostenPositionsAnsicht(k, liste) {
+  const positionen = kostenPositionen(liste);
+  if (!positionen.find((p) => p.key === kostenPosition)) kostenPosition = positionen.length ? positionen[0].key : null;
+  const p = positionen.find((x) => x.key === kostenPosition);
+  const auswahl = positionen.map((x) => `
+    <button class="pos-wahl ${x.key === kostenPosition ? "aktiv" : ""}" data-position="${esc(x.key)}">
+      <span>${esc(x.name)}</span>
+      <small>${x.jahre[0].jahr === x.letztes.jahr ? x.letztes.jahr : `${x.jahre[0].jahr}–${x.letztes.jahr}`} · ${fmtEuro(x.letztes.kosten)}</small>
+    </button>`).join("");
+  if (!p) return "";
+  const j = p.jahre, erstes = j[0], letztes = p.letztes;
+  const spanne = letztes.jahr - erstes.jahr;
+  const jaehrlich = spanne > 0 && erstes.kosten > 0 && letztes.kosten > 0 ? (Math.pow(letztes.kosten / erstes.kosten, 1 / spanne) - 1) * 100 : null;
+  const vorjahr = j.length > 1 ? j[j.length - 2] : null;
+  const fehlend = [];
+  for (let y = erstes.jahr + 1; y < letztes.jahr; y++) if (!j.some((x) => x.jahr === y)) fehlend.push(y);
+  const naechstes = Math.max(letztes.jahr + 1, new Date().getFullYear() - 1);
+  const zeilen = j.slice().reverse().map((x, i, arr) => {
+    const vor = arr[i + 1];
+    const eintraege = p.eintraege.filter((e) => e.jahr === x.jahr);
+    return eintraege.map((e, n) => `
+    <tr class="pos-zeile">
+      <td>${n === 0 ? `<strong>${x.jahr}</strong>` : ""}</td>
+      <td class="zahl ${e.kosten < 0 ? "betrag-gut" : ""}">${fmtEuro(e.kosten)}${eintraege.length > 1 && n === eintraege.length - 1 ? `<div class="dezent">Σ ${fmtEuro(x.kosten)}</div>` : ""}</td>
+      <td class="zahl">${n === 0 && vor ? `${x.kosten - vor.kosten >= 0 ? "+" : "−"} ${fmtEuro(Math.abs(x.kosten - vor.kosten))}` : ""}</td>
+      <td>${n === 0 && vor ? pfeilProzent(x.kosten, vor.kosten) : ""}</td>
+      ${k.einheit ? `<td class="zahl dezent">${e.verbrauch ? fmtZahl(e.verbrauch) + " " + k.einheit : ""}</td>` : ""}
+      <td class="dezent">${esc(e.notiz || "")}${e.bezeichnung !== p.name ? `<div class="dezent">als „${esc(e.bezeichnung)}“</div>` : ""}</td>
+      <td><div class="zeilen-aktionen">
+        <button class="icon-knopf" data-bearbeiten="${e.id}" title="Bearbeiten">${STIFT_ICON}</button>
+        <button class="icon-knopf gefahr" data-loeschen="${e.id}" title="Löschen">${MUELL_ICON}</button>
+      </div></td>
+    </tr>`).join("");
+  }).join("");
+  return `
+    <div class="pos-layout">
+      <div class="pos-liste" role="list">${auswahl}</div>
+      <div class="pos-detail">
+        <div class="pos-detail-kopf">
+          <h4>${esc(p.name)}</h4>
+          <div class="pos-aktionen">
+            <button class="knopf-sekundaer knopf-klein" id="btn-pos-umbenennen">Umbenennen</button>
+            <button class="knopf-primaer knopf-klein" id="btn-pos-neu">＋ Betrag ${naechstes} erfassen</button>
+          </div>
+        </div>
+        <div class="pos-kennzahlen">
+          <div><span>Aktuell (${letztes.jahr})</span><b class="${letztes.kosten < 0 ? "betrag-gut" : ""}">${fmtEuro(letztes.kosten)}</b><small>${letztes.kosten > 0 ? `≈ ${fmtEuro(letztes.kosten / 12)} im Monat` : "&nbsp;"}</small></div>
+          <div><span>Zum Vorjahr</span><b>${vorjahr ? `${letztes.kosten - vorjahr.kosten >= 0 ? "+" : "−"} ${fmtEuro(Math.abs(letztes.kosten - vorjahr.kosten))}` : "–"}</b><small>${vorjahr ? pfeilProzent(letztes.kosten, vorjahr.kosten) + ` ggü. ${vorjahr.jahr}` : "erst ein Jahr erfasst"}</small></div>
+          <div><span>Seit ${erstes.jahr}</span><b>${spanne > 0 ? pfeilProzent(letztes.kosten, erstes.kosten) || "–" : "–"}</b><small>${jaehrlich != null ? `Ø ${fmtZahl(Math.round(jaehrlich * 10) / 10)} % pro Jahr` : "&nbsp;"}</small></div>
+          <div><span>Summe aller Jahre</span><b>${fmtEuro(j.reduce((a, x) => a + x.kosten, 0))}</b><small>${j.length} ${j.length === 1 ? "Jahr" : "Jahre"} erfasst</small></div>
+        </div>
+        ${j.length > 1 ? `<div class="kosten-chart">${svgKategorieChart(j.slice(-12), k)}</div>` : ""}
+        ${fehlend.length ? `<p class="pos-hinweis">Lücke: für ${fehlend.join(", ")} ist kein Betrag erfasst. <button class="link-knopf" data-luecke="${fehlend[0]}">${fehlend[0]} ergänzen</button></p>` : ""}
+        <table class="tabelle">
+          <thead><tr><th>Jahr</th><th class="zahl">Betrag</th><th class="zahl">Änderung</th><th></th>${k.einheit ? '<th class="zahl">Verbrauch</th>' : ""}<th>Notiz</th><th></th></tr></thead>
+          <tbody>${zeilen}</tbody>
+        </table>
+      </div>
+    </div>`;
+}
 
 const STIFT_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5L17 3Z"/></svg>';
 const MUELL_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18"/><path d="M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/></svg>';
@@ -2677,9 +2786,10 @@ function renderKosten() {
       <div class="kosten-panel">
         <div class="kosten-panel-kopf">
           <h3>${k.name}</h3>
+          ${liste.length ? `<div class="segment" id="kosten-ansicht"><button type="button" data-ansicht="jahr" class="${kostenAnsicht === "jahr" ? "aktiv" : ""}">Nach Jahren</button><button type="button" data-ansicht="position" class="${kostenAnsicht === "position" ? "aktiv" : ""}">Nach Positionen</button></div>` : ""}
           <button class="knopf-primaer" id="btn-kosten-neu">＋ Position erfassen</button>
         </div>
-        ${liste.length ? `<div class="kosten-chart">${svgKategorieChart(summen.slice(-10), k)}</div>
+        ${liste.length && kostenAnsicht === "position" ? kostenPositionsAnsicht(k, liste) : liste.length ? `<div class="kosten-chart">${svgKategorieChart(summen.slice(-10), k)}</div>
         ${k.einheit && liste.some((e) => e.verbrauch) ? `<p style="font-size:.78rem;color:var(--tinte-weich);margin:-10px 0 16px;">Balken = Jahressumme · gestrichelte Linie = Verbrauch in ${k.einheit} (Einspeisung als Minus)</p>` : ""}
         <table class="tabelle">
           <thead><tr><th>Jahr / Position</th><th class="zahl">Verbrauch</th><th class="zahl">Kosten</th><th>Notiz</th><th></th></tr></thead>
@@ -2696,6 +2806,27 @@ function renderKosten() {
 
   wurzel.querySelectorAll(".kat-wahl").forEach((b) =>
     b.addEventListener("click", () => { aktiveKategorie = b.dataset.kat; renderKosten(); }));
+
+  wurzel.querySelectorAll("[data-ansicht]").forEach((b) =>
+    b.addEventListener("click", () => { kostenAnsicht = b.dataset.ansicht; renderKosten(); }));
+  wurzel.querySelectorAll("[data-position]").forEach((b) =>
+    b.addEventListener("click", () => { kostenPosition = b.dataset.position; renderKosten(); }));
+  if (kostenAnsicht === "position") {
+    const p = kostenPositionen(liste).find((x) => x.key === kostenPosition);
+    const vorlage = (jahr) => ({ bezeichnung: p.name, kosten: p.letztes.kosten, verbrauch: p.letztes.verbrauch, jahr });
+    const pn = document.getElementById("btn-pos-neu");
+    if (p && pn) pn.addEventListener("click", () => oeffneKostenDialog(null, Math.max(p.letztes.jahr + 1, new Date().getFullYear() - 1), vorlage()));
+    wurzel.querySelectorAll("[data-luecke]").forEach((b) =>
+      b.addEventListener("click", () => oeffneKostenDialog(null, Number(b.dataset.luecke), vorlage())));
+    const pu = document.getElementById("btn-pos-umbenennen");
+    if (p && pu) pu.addEventListener("click", () => {
+      const neu = prompt(`Neuer Name für „${p.name}“ (gilt für alle ${p.eintraege.length} Einträge).\nHeißt er wie eine andere Position, werden beide zusammengeführt.`, p.name);
+      if (neu == null || !neu.trim()) return;
+      p.eintraege.forEach((e) => { e.bezeichnung = neu.trim(); });
+      kostenPosition = positionsSchluessel(neu);
+      speichern(); renderAlles();
+    });
+  }
 
   const neuKnopf = document.getElementById("btn-kosten-neu") || document.getElementById("btn-kosten-leer");
   if (neuKnopf) neuKnopf.addEventListener("click", () => oeffneKostenDialog(null));
@@ -2721,16 +2852,20 @@ function renderKosten() {
     }));
 }
 
-function oeffneKostenDialog(eintrag, vorbelegtesJahr) {
+function oeffneKostenDialog(eintrag, vorbelegtesJahr, vorlage) {
   const k = kat(aktiveKategorie);
   kostenBearbeitungId = eintrag ? eintrag.id : null;
 
   document.getElementById("dlg-kosten-titel").textContent = eintrag ? "Position bearbeiten" : "Position erfassen";
   document.getElementById("dlg-kosten-kategorie").textContent = k.name + " – pro Jahr sind mehrere Positionen möglich";
   document.getElementById("kosten-jahr").value = eintrag ? eintrag.jahr : (vorbelegtesJahr || new Date().getFullYear() - 1);
-  document.getElementById("kosten-bezeichnung").value = eintrag ? (eintrag.bezeichnung || "") : "";
-  document.getElementById("kosten-verbrauch").value = eintrag && eintrag.verbrauch ? eintrag.verbrauch : "";
-  document.getElementById("kosten-betrag").value = eintrag ? eintrag.kosten : "";
+  const q = eintrag || vorlage;   // Vorlage: neue Position mit Name und letztem Betrag vorbelegt
+  document.getElementById("kosten-bezeichnung").value = q ? (q.bezeichnung || "") : "";
+  document.getElementById("kosten-verbrauch").value = q && q.verbrauch ? q.verbrauch : "";
+  document.getElementById("kosten-betrag").value = q ? q.kosten : "";
+  // bekannte Bezeichnungen vorschlagen, damit dieselbe Position jedes Jahr gleich heißt
+  document.getElementById("kosten-bezeichnungen").innerHTML = kostenPositionen(eintraege(k.id))
+    .filter((x) => x.key !== "—").map((x) => `<option value="${esc(x.name)}"></option>`).join("");
   document.getElementById("kosten-notiz").value = eintrag ? (eintrag.notiz || "") : "";
 
   const verbrauchLabel = document.getElementById("label-verbrauch");
