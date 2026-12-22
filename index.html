@@ -511,7 +511,7 @@ button { font-family: inherit; }
 /* ===== Kategorie-Karten ===== */
 .karten-raster {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
   gap: 14px;
 }
 
@@ -781,7 +781,7 @@ button { font-family: inherit; }
 /* ===== Kosten-Ansicht ===== */
 .kosten-layout {
   display: grid;
-  grid-template-columns: 210px 1fr;
+  grid-template-columns: 210px minmax(0, 1fr);
   gap: 22px;
   align-items: start;
 }
@@ -896,7 +896,7 @@ button { font-family: inherit; }
 .tabelle tr:last-child td { border-bottom: none; }
 .tabelle tr:hover td { background: var(--hover); }
 
-.tabelle .zahl, .tabelle .z { text-align: right; font-variant-numeric: tabular-nums; }
+.tabelle .zahl, .tabelle .z { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 .tabelle th.zahl, .tabelle th.z { text-align: right; }
 
 .zeilen-aktionen { display: flex; gap: 2px; justify-content: flex-end; }
@@ -911,6 +911,7 @@ button { font-family: inherit; }
 .pos-zeile .pos-name { padding-left: 26px; }
 
 .dezent { color: var(--tinte-weich); font-size: .8125rem; }
+.nur-schmal { display: none; }
 
 /* Gutschriften (Minusbeträge) */
 .betrag-gut { color: var(--gut); }
@@ -934,7 +935,7 @@ button { font-family: inherit; }
 /* ===== Wartung ===== */
 .wartung-raster {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
   gap: 14px;
 }
 
@@ -1163,6 +1164,7 @@ dialog {
   box-shadow: var(--schatten-tief);
   width: min(480px, calc(100vw - 32px));
   max-height: calc(100vh - 48px);
+  max-height: calc(100dvh - 48px);
 }
 
 dialog.dialog-breit { width: min(680px, calc(100vw - 32px)); }
@@ -1503,7 +1505,7 @@ dialog::backdrop { background: rgba(10, 16, 13, .42); }
 .strom-tabelle tr.gewaehlt td { background: var(--hover); font-weight: 600; }
 
 @media (max-width: 900px) {
-  .strom-raster2, .strom-split { grid-template-columns: 1fr; }
+  .strom-raster2, .strom-split { grid-template-columns: minmax(0, 1fr); }
   .strom-auswahl { position: static; max-height: 360px; }
 }
 .strom-leer { text-align: left; max-width: 620px; }
@@ -1534,12 +1536,12 @@ html.mac-app .view.aktiv { animation: none; }
 @media (max-width: 1100px) {
   .app { grid-template-columns: 220px minmax(0, 1fr); }
   .inhalt { padding: 28px 28px 64px; }
-  .held { grid-template-columns: 1fr; }
+  .held { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* ===== Schmal (Tablet hochkant, Handy): Kopfleiste oben, Tab-Leiste unten ===== */
 @media (max-width: 820px) {
-  .app { grid-template-columns: 1fr; }
+  .app { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto 1fr; }
 
   .sidebar {
     position: sticky;
@@ -1604,7 +1606,7 @@ html.mac-app .view.aktiv { animation: none; }
   .seiten-titel { font-size: 1.5rem; }
   .held-foto { min-height: 260px; }
   .held-foto-beschriftung .haus-name { font-size: 1.6rem; }
-  .kosten-layout { grid-template-columns: 1fr; }
+  .kosten-layout { grid-template-columns: minmax(0, 1fr); }
 
   .kat-liste {
     position: static;
@@ -1619,6 +1621,26 @@ html.mac-app .view.aktiv { animation: none; }
   .form-zeile { grid-template-columns: 1fr; }
   .dialog-form { padding: 20px 18px; }
   .gp-kennzahlen { gap: 24px; }
+
+  /* Tabellen: Notiz unter dem Namen, damit Betrag und Bearbeiten ohne Wischen sichtbar sind */
+  .nur-breit { display: none; }
+  .nur-schmal { display: block; }
+  .tabelle { font-size: .8125rem; }
+  .tabelle th, .tabelle td { padding-left: 5px; padding-right: 5px; }
+  .pos-zeile .pos-name { padding-left: 12px; overflow-wrap: break-word; }
+  .icon-knopf { width: 36px; height: 36px; }
+  .zeilen-aktionen { gap: 0; }
+  .strom-karte { padding: 16px 14px 14px; }
+  .strom-kennzahlen, .pos-kennzahlen { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .strom-kachel { padding: 12px 14px; }
+  .strom-kachel-wert { font-size: 1.25rem; }
+  .strom-karte-kopf input[type="search"] { width: 100%; }
+
+  /* ab 16 px zoomt das iPhone beim Antippen eines Feldes nicht mehr hinein */
+  input:not([type="checkbox"]), select, textarea,
+  .dialog-form input:not([type="file"]), .dialog-form select, .dialog-form textarea,
+  .strom-leiste input[type="date"], .strom-schwelle input[type="number"], .strom-preis-feld input,
+  .sa-suche, .sa-gruppe, .strom-karte-kopf input[type="search"] { font-size: 16px; }
 }
 
 </style>
@@ -1670,7 +1692,7 @@ html.mac-app .view.aktiv { animation: none; }
 
     <div class="sidebar-fuss">
       <p class="sidebar-gruppe">Daten</p>
-      <p class="fuss-hinweis">Deine Daten stecken direkt in dieser App-Datei – kopiere sie auf ein anderes Gerät, um sie mitzunehmen.</p>
+      <p class="fuss-hinweis">Deine Daten liegen nur auf diesem Gerät. Sichere sie regelmäßig – mit der Sicherung nimmst du sie auch auf ein anderes Gerät mit.</p>
       <button class="fuss-knopf fuss-knopf-betont" id="btn-app-speichern" title="App samt aller Daten als eine portable HTML-Datei speichern">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3h11l4 4v12a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1Z"/><path d="M8 3v5h7"/><path d="M8 15h8M8 18h5"/></svg>
         App-Datei speichern
@@ -2118,8 +2140,13 @@ function speichern() {
   daten.stand = Date.now();
   try {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(daten));
+    const alt = document.getElementById("speicher-fehler");
+    if (alt) alt.remove();
   } catch (e) {
     console.error("Speichern nicht möglich:", e);
+    if (!document.getElementById("speicher-fehler")) {
+      document.body.insertAdjacentHTML("afterbegin", `<div class="speicher-warnung" id="speicher-fehler" role="alert">⚠ <strong>Die letzte Änderung konnte nicht gespeichert werden.</strong> Der Speicher ist voll oder gesperrt. Bitte jetzt „Daten sichern (JSON)“ ausführen, bevor du die App schließt.</div>`);
+    }
   }
 }
 
@@ -2155,7 +2182,7 @@ async function dateiSpeichern(blob, name, typ, festeId) {
     const tx = db.transaction("dateien", "readwrite");
     tx.objectStore("dateien").put({ id, blob, name, typ });
     tx.oncomplete = res;
-    tx.onerror = () => rej(tx.error);
+    tx.onerror = tx.onabort = () => rej(tx.error || new Error("Speicher voll"));
   });
   return id;
 }
@@ -2171,11 +2198,12 @@ async function dateiLaden(id) {
 
 async function dateiLoeschen(id) {
   const db = await oeffneDB();
-  urlCache.delete(id);
-  return new Promise((res) => {
+  urlVergessen(id);
+  return new Promise((res, rej) => {
     const tx = db.transaction("dateien", "readwrite");
     tx.objectStore("dateien").delete(id);
     tx.oncomplete = res;
+    tx.onerror = tx.onabort = () => rej(tx.error);
   });
 }
 
@@ -2190,6 +2218,10 @@ async function alleDateien() {
 
 // Objekt-URLs zwischenspeichern, damit Bilder schnell erscheinen
 const urlCache = new Map();
+function urlVergessen(id) {
+  if (urlCache.has(id)) URL.revokeObjectURL(urlCache.get(id));   // Speicher des alten Bildes freigeben
+  urlCache.delete(id);
+}
 
 async function dateiURL(id) {
   if (urlCache.has(id)) return urlCache.get(id);
@@ -2202,11 +2234,16 @@ async function dateiURL(id) {
 
 // Bilder in frisch gerendertem HTML nachladen
 async function fuelleBilder(wurzel) {
-  const elemente = (wurzel || document).querySelectorAll("[data-datei-id]");
-  for (const el of elemente) {
-    const url = await dateiURL(el.dataset.dateiId);
-    if (url) el.src = url;
-  }
+  const elemente = [...(wurzel || document).querySelectorAll("[data-datei-id]")];
+  await Promise.all(elemente.map(async (el) => {
+    const url = await dateiURL(el.dataset.dateiId).catch(() => null);
+    if (url) { el.decoding = "async"; el.src = url; }
+  }));
+}
+
+function dateiFehler(err) {
+  console.error(err);
+  alert("Die Datei konnte nicht gespeichert werden.\n\nVermutlich ist auf diesem Gerät zu wenig Speicher frei. " + ((err && err.message) || ""));
 }
 
 // ===== Hilfsfunktionen =====
@@ -2218,10 +2255,17 @@ function esc(s) {
 }
 
 const _euro = new Intl.NumberFormat("de-AT", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
-const _zahl = new Intl.NumberFormat("de-AT", { maximumFractionDigits: 2 });
+const _zahl = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 2 });
 
-function fmtEuro(n) { return _euro.format(Math.round(n || 0)); }
-function fmtZahl(n) { return _zahl.format(n || 0); }
+const _minus = (t) => t.replace("-", "−");   // echtes Minuszeichen statt Bindestrich
+function fmtEuro(n) { return _minus(_euro.format(Math.round(n || 0))); }
+// Für Listen: Sobald ein Betrag Cent hat, werden alle mit Cent angezeigt (z. B. ORF-Beitrag € 183,60)
+const _euroCent = new Intl.NumberFormat("de-AT", { style: "currency", currency: "EUR" });
+function euroFormat(werte) {
+  return werte.some((v) => Math.abs((v || 0) - Math.round(v || 0)) > 0.004) ? (n) => _minus(_euroCent.format(n || 0)) : fmtEuro;
+}
+function fmtAenderung(diff, eur) { return Math.abs(diff) < 0.005 ? "± 0" : `${diff > 0 ? "+" : "−"} ${eur(Math.abs(diff))}`; }
+function fmtZahl(n) { return _minus(_zahl.format(n || 0)); }
 
 function fmtGroesse(bytes) {
   if (bytes < 1024) return bytes + " B";
@@ -2261,6 +2305,10 @@ function keineDaten() {
 
 // ===== SVG-Diagramme =====
 
+// Am Handy schmalere Zeichenfläche, damit die Beschriftung lesbar bleibt
+const schmalerSchirm = window.matchMedia("(max-width: 820px)");
+schmalerSchirm.addEventListener("change", () => renderAlles());
+
 // kleine Trendlinie (Sparkline) für Kategorie-Karten
 function svgSparkline(werte, farbe) {
   if (!werte.length) return "";
@@ -2285,9 +2333,10 @@ function svgSparkline(werte, farbe) {
 
 // gestapelte Jahresbalken für das Dashboard
 function svgStapelBalken(jahre, proKategorie) {
-  const B = 460, H = 200, unten = 26, oben = 20;
+  const B = schmalerSchirm.matches ? 340 : 460, H = 200, unten = 26, oben = 20;
   const summen = jahre.map((j) => KATEGORIEN.reduce((s, k) => s + (proKategorie[k.id][j] || 0), 0));
-  const max = Math.max(...summen, 1);
+  // Höhe nach dem Stapel richten: bei Gutschriften ist er höher als die Jahressumme
+  const max = Math.max(...jahre.map((j) => KATEGORIEN.reduce((s, k) => s + Math.max(0, proKategorie[k.id][j] || 0), 0)), 1);
   const spalte = B / jahre.length;
   const balkenB = Math.min(52, spalte * 0.56);
 
@@ -2317,9 +2366,9 @@ function svgMonatsChart(jahre, proKategorie) {
   const kats = KATEGORIEN.filter((k) => k.id !== "instandhaltung");
   const monatswert = (katId, jahr) => (proKategorie[katId][jahr] || 0) / 12;
   const summen = jahre.map((j) => kats.reduce((s, k) => s + monatswert(k.id, j), 0));
-  const max = Math.max(...summen, 1);
+  const max = Math.max(...jahre.map((j) => kats.reduce((s, k) => s + Math.max(0, monatswert(k.id, j)), 0)), 1);
 
-  const B = 680, H = 240, links = 56, unten = 24, oben = 26;
+  const B = schmalerSchirm.matches ? 360 : 680, H = 240, links = 56, unten = 24, oben = 26;
   const plotB = B - links - 8, plotH = H - unten - oben;
   const spalte = plotB / jahre.length;
   const balkenB = Math.min(56, spalte * 0.5);
@@ -2357,7 +2406,9 @@ function svgMonatsChart(jahre, proKategorie) {
 // Kommt auch mit negativen Summen zurecht (Nulllinie, Balken nach unten).
 function svgKategorieChart(liste, k) {
   if (!liste.length) return "";
-  const B = 640, H = 230, unten = 28, oben = 30;
+  if (schmalerSchirm.matches) liste = liste.slice(-6);
+  const B = schmalerSchirm.matches ? 340 : 640, H = 230, unten = 28, oben = 30;
+  const eur = euroFormat(liste.map((e) => e.kosten));
   const max = Math.max(...liste.map((e) => e.kosten), 1);
   const min = Math.min(...liste.map((e) => e.kosten), 0);
   const spanne = max - min;
@@ -2383,7 +2434,7 @@ function svgKategorieChart(liste, k) {
     const yK = yWert(e.kosten);
     const y = Math.min(y0, yK);
     const hoehe = Math.abs(y0 - yK);
-    svg += `<rect x="${(xm - balkenB / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${balkenB.toFixed(1)}" height="${Math.max(hoehe, 1.5).toFixed(1)}" fill="${k.farbe}" rx="4"><title>${e.jahr}: ${fmtEuro(e.kosten)}${e.verbrauch ? " · " + fmtZahl(e.verbrauch) + " " + k.einheit : ""}</title></rect>`;
+    svg += `<rect x="${(xm - balkenB / 2).toFixed(1)}" y="${y.toFixed(1)}" width="${balkenB.toFixed(1)}" height="${Math.max(hoehe, 1.5).toFixed(1)}" fill="${k.farbe}" rx="4"><title>${e.jahr}: ${eur(e.kosten)}${e.verbrauch ? " · " + fmtZahl(e.verbrauch) + " " + k.einheit : ""}</title></rect>`;
     svg += `<text class="chart-wert" x="${xm}" y="${(y - 7).toFixed(1)}" text-anchor="middle">${fmtEuro(e.kosten).replace(/ /g, " ")}</text>`;
     svg += `<text class="chart-achse" x="${xm}" y="${H - 9}" text-anchor="middle">${e.jahr}</text>`;
   });
@@ -2391,11 +2442,12 @@ function svgKategorieChart(liste, k) {
   // Verbrauchslinie (falls erfasst) – auch negative Summen (mehr eingespeist als verbraucht) möglich
   const mitVerbrauch = liste.filter((e) => e.verbrauch);
   if (mitVerbrauch.length > 1 && k.einheit) {
-    const vMax = Math.max(...mitVerbrauch.map((e) => Math.abs(e.verbrauch)));
+    const vMax = Math.max(...mitVerbrauch.map((e) => e.verbrauch), 0), vMin = Math.min(...mitVerbrauch.map((e) => e.verbrauch), 0);
     const punkte = liste.map((e, i) => {
       if (!e.verbrauch) return null;
       const xm = spalte * i + spalte / 2;
-      const y = y0 - (e.verbrauch / vMax) * (y0 - oben) * 0.85;
+      // mehr eingespeist als verbraucht: Linie über die ganze Höhe, damit sie nicht unten hinausläuft
+      const y = vMin < 0 ? oben + ((vMax - e.verbrauch) / (vMax - vMin)) * (H - unten - oben) : y0 - (e.verbrauch / vMax) * (y0 - oben) * 0.85;
       return { x: xm, y, e };
     }).filter(Boolean);
     svg += `<polyline points="${punkte.map((p) => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ")}" fill="none" class="chart-verbrauch" stroke-width="2" stroke-dasharray="5 4" opacity=".55"/>`;
@@ -2413,11 +2465,22 @@ document.querySelectorAll(".nav-knopf").forEach((btn) => {
   btn.addEventListener("click", () => zeigeAnsicht(btn.dataset.view));
 });
 
+const veraltet = new Set();   // Bereiche, die beim nächsten Öffnen neu gezeichnet werden müssen
+function zeichneFallsVeraltet(name) {
+  if (!veraltet.delete(name)) return false;
+  ({ dashboard: renderDashboard, kosten: renderKosten, wartung: renderWartung, grossprojekte: renderGrossprojekte, ablage: renderAblage, strom: renderStrom })[name]();
+  return true;
+}
+
 function zeigeAnsicht(name) {
-  document.querySelectorAll(".nav-knopf").forEach((b) => b.classList.toggle("aktiv", b.dataset.view === name));
+  tipWeg();
+  document.querySelectorAll(".nav-knopf").forEach((b) => {
+    b.classList.toggle("aktiv", b.dataset.view === name);
+    if (b.dataset.view === name) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current");
+  });
   document.querySelectorAll(".view").forEach((v) => v.classList.toggle("aktiv", v.id === "view-" + name));
   window.scrollTo({ top: 0 });
-  if (name === "strom") requestAnimationFrame(stromNeuZeichnen);   // Breite ist erst jetzt bekannt
+  if (!zeichneFallsVeraltet(name) && name === "strom") requestAnimationFrame(stromNeuZeichnen);   // Breite ist erst jetzt bekannt
 }
 
 // Dialoge: Abbrechen-Knöpfe
@@ -2466,9 +2529,16 @@ function renderDashboard() {
   const vorjahr = summe(maxJahr - 1);
 
   let deltaHTML = `<span class="zusammen-delta delta-neutral">Noch keine Vergleichsdaten</span>`;
-  if (aktuell && vorjahr) {
+  // Laufendes Jahr noch nicht fertig erfasst: nur Bereiche vergleichen, die es in beiden Jahren gibt
+  const imVorjahr = KATEGORIEN.filter((k) => maxJahr - 1 in proKategorie[k.id]);
+  const inBeiden = imVorjahr.filter((k) => maxJahr in proKategorie[k.id]);
+  const unvollstaendig = maxJahr >= new Date().getFullYear() && inBeiden.length < imVorjahr.length;
+  if (unvollstaendig) {
+    const summeVon = (jahr) => inBeiden.reduce((s, k) => s + proKategorie[k.id][jahr], 0);
+    deltaHTML = `<span class="zusammen-delta delta-neutral">Bisher ${inBeiden.length} von ${imVorjahr.length} Bereichen erfasst${inBeiden.length ? ` · dort ${pfeilProzent(summeVon(maxJahr), summeVon(maxJahr - 1))} ggü. ${maxJahr - 1}` : ""}</span>`;
+  } else if (aktuell && vorjahr) {
     const diff = aktuell - vorjahr;
-    const proz = ((diff / vorjahr) * 100).toFixed(1).replace(".", ",");
+    const proz = ((diff / Math.abs(vorjahr)) * 100).toFixed(1).replace(".", ",");
     deltaHTML = diff >= 0
       ? `<span class="zusammen-delta delta-plus">▲ ${fmtEuro(diff)} (+${proz} %) gegenüber ${maxJahr - 1}</span>`
       : `<span class="zusammen-delta delta-minus">▼ ${fmtEuro(-diff)} (−${proz.replace("-", "")} %) gegenüber ${maxJahr - 1}</span>`;
@@ -2501,12 +2571,7 @@ function renderDashboard() {
     } else {
       const neuester = liste[liste.length - 1];
       const davor = liste.length > 1 ? liste[liste.length - 2] : null;
-      let delta = "";
-      if (davor && davor.kosten) {
-        const p = (((neuester.kosten - davor.kosten) / davor.kosten) * 100).toFixed(0);
-        delta = neuester.kosten >= davor.kosten
-          ? `<span class="delta-plus">▲ ${p} %</span>` : `<span class="delta-minus">▼ ${String(p).replace("-", "")} %</span>`;
-      }
+      const delta = davor ? pfeilProzent(neuester.kosten, davor.kosten) : "";
       const verbrauch = neuester.verbrauch && k.einheit ? ` · ${fmtZahl(neuester.verbrauch)} ${k.einheit}` : "";
       inhalt = `<div class="kat-betrag">${fmtEuro(neuester.kosten)}</div>
         <div class="kat-meta"><span>${neuester.jahr}${verbrauch}</span>${delta}</div>
@@ -2574,7 +2639,7 @@ function renderDashboard() {
   wurzel.querySelectorAll(".kat-karte").forEach((karte) => {
     karte.addEventListener("click", () => {
       aktiveKategorie = karte.dataset.kat;
-      renderKosten();
+      veraltet.add("kosten");
       zeigeAnsicht("kosten");
     });
   });
@@ -2624,8 +2689,9 @@ document.getElementById("form-adresse").addEventListener("submit", () => {
 document.getElementById("hausfoto-datei").addEventListener("change", async (e) => {
   const datei = e.target.files[0];
   if (!datei) return;
-  urlCache.delete("hausfoto");
-  await dateiSpeichern(datei, datei.name, datei.type, "hausfoto");
+  try { await dateiSpeichern(datei, datei.name, datei.type, "hausfoto"); }
+  catch (err) { e.target.value = ""; dateiFehler(err); return; }
+  urlVergessen("hausfoto");
   daten.hausfotoId = "hausfoto";
   speichern();
   renderDashboard();
@@ -2665,7 +2731,7 @@ function pfeilProzent(neu, alt) {
   if (alt == null || !alt) return "";
   const p = ((neu - alt) / Math.abs(alt)) * 100;
   if (Math.abs(p) < 0.05) return '<span class="delta-neutral">± 0 %</span>';
-  return `<span class="${p > 0 ? "delta-plus" : "delta-minus"}">${p > 0 ? "▲" : "▼"} ${fmtZahl(Math.abs(Math.round(p * 10) / 10))} %</span>`;
+  return `<span class="${p > 0 ? "delta-plus" : "delta-minus"}">${p > 0 ? "▲" : "▼"} ${fmtZahl(Math.abs(Math.round(p * 10) / 10))} %</span>`;
 }
 
 function kostenPositionsAnsicht(k, liste) {
@@ -2675,10 +2741,11 @@ function kostenPositionsAnsicht(k, liste) {
   const auswahl = positionen.map((x) => `
     <button class="pos-wahl ${x.key === kostenPosition ? "aktiv" : ""}" data-position="${esc(x.key)}">
       <span>${esc(x.name)}</span>
-      <small>${x.jahre[0].jahr === x.letztes.jahr ? x.letztes.jahr : `${x.jahre[0].jahr}–${x.letztes.jahr}`} · ${fmtEuro(x.letztes.kosten)}</small>
+      <small>${x.jahre[0].jahr === x.letztes.jahr ? x.letztes.jahr : `${x.jahre[0].jahr}–${x.letztes.jahr}`} · ${euroFormat([x.letztes.kosten])(x.letztes.kosten)}</small>
     </button>`).join("");
   if (!p) return "";
   const j = p.jahre, erstes = j[0], letztes = p.letztes;
+  const eur = euroFormat(p.eintraege.map((e) => e.kosten));
   const spanne = letztes.jahr - erstes.jahr;
   const jaehrlich = spanne > 0 && erstes.kosten > 0 && letztes.kosten > 0 ? (Math.pow(letztes.kosten / erstes.kosten, 1 / spanne) - 1) * 100 : null;
   const vorjahr = j.length > 1 ? j[j.length - 2] : null;
@@ -2690,12 +2757,12 @@ function kostenPositionsAnsicht(k, liste) {
     const eintraege = p.eintraege.filter((e) => e.jahr === x.jahr);
     return eintraege.map((e, n) => `
     <tr class="pos-zeile">
-      <td>${n === 0 ? `<strong>${x.jahr}</strong>` : ""}</td>
-      <td class="zahl ${e.kosten < 0 ? "betrag-gut" : ""}">${fmtEuro(e.kosten)}${eintraege.length > 1 && n === eintraege.length - 1 ? `<div class="dezent">Σ ${fmtEuro(x.kosten)}</div>` : ""}</td>
-      <td class="zahl">${n === 0 && vor ? `${x.kosten - vor.kosten >= 0 ? "+" : "−"} ${fmtEuro(Math.abs(x.kosten - vor.kosten))}` : ""}</td>
+      <td>${n === 0 ? `<strong>${x.jahr}</strong>` : ""}${e.notiz ? `<div class="dezent nur-schmal">${esc(e.notiz)}</div>` : ""}</td>
+      <td class="zahl ${e.kosten < 0 ? "betrag-gut" : ""}">${eur(e.kosten)}${eintraege.length > 1 && n === eintraege.length - 1 ? `<div class="dezent">Σ ${eur(x.kosten)}</div>` : ""}</td>
+      <td class="zahl nur-breit">${n === 0 && vor ? fmtAenderung(x.kosten - vor.kosten, eur) : ""}</td>
       <td>${n === 0 && vor ? pfeilProzent(x.kosten, vor.kosten) : ""}</td>
-      ${k.einheit ? `<td class="zahl dezent">${e.verbrauch ? fmtZahl(e.verbrauch) + " " + k.einheit : ""}</td>` : ""}
-      <td class="dezent">${esc(e.notiz || "")}${e.bezeichnung !== p.name ? `<div class="dezent">als „${esc(e.bezeichnung)}“</div>` : ""}</td>
+      ${k.einheit ? `<td class="zahl dezent nur-breit">${e.verbrauch ? fmtZahl(e.verbrauch) + " " + k.einheit : ""}</td>` : ""}
+      <td class="dezent nur-breit">${esc(e.notiz || "")}${e.bezeichnung !== p.name ? `<div class="dezent">als „${esc(e.bezeichnung)}“</div>` : ""}</td>
       <td><div class="zeilen-aktionen">
         <button class="icon-knopf" data-bearbeiten="${e.id}" title="Bearbeiten">${STIFT_ICON}</button>
         <button class="icon-knopf gefahr" data-loeschen="${e.id}" title="Löschen">${MUELL_ICON}</button>
@@ -2714,15 +2781,15 @@ function kostenPositionsAnsicht(k, liste) {
           </div>
         </div>
         <div class="pos-kennzahlen">
-          <div><span>Aktuell (${letztes.jahr})</span><b class="${letztes.kosten < 0 ? "betrag-gut" : ""}">${fmtEuro(letztes.kosten)}</b><small>${letztes.kosten > 0 ? `≈ ${fmtEuro(letztes.kosten / 12)} im Monat` : "&nbsp;"}</small></div>
-          <div><span>Zum Vorjahr</span><b>${vorjahr ? `${letztes.kosten - vorjahr.kosten >= 0 ? "+" : "−"} ${fmtEuro(Math.abs(letztes.kosten - vorjahr.kosten))}` : "–"}</b><small>${vorjahr ? pfeilProzent(letztes.kosten, vorjahr.kosten) + ` ggü. ${vorjahr.jahr}` : "erst ein Jahr erfasst"}</small></div>
+          <div><span>Aktuell (${letztes.jahr})</span><b class="${letztes.kosten < 0 ? "betrag-gut" : ""}">${eur(letztes.kosten)}</b><small>${letztes.kosten > 0 ? `≈ ${eur(letztes.kosten / 12)} im Monat` : "&nbsp;"}</small></div>
+          <div><span>${vorjahr && vorjahr.jahr < letztes.jahr - 1 ? "Zum vorigen Wert" : "Zum Vorjahr"}</span><b>${vorjahr ? fmtAenderung(letztes.kosten - vorjahr.kosten, eur) : "–"}</b><small>${vorjahr ? pfeilProzent(letztes.kosten, vorjahr.kosten) + ` ggü. ${vorjahr.jahr}` : "erst ein Jahr erfasst"}</small></div>
           <div><span>Seit ${erstes.jahr}</span><b>${spanne > 0 ? pfeilProzent(letztes.kosten, erstes.kosten) || "–" : "–"}</b><small>${jaehrlich != null ? `Ø ${fmtZahl(Math.round(jaehrlich * 10) / 10)} % pro Jahr` : "&nbsp;"}</small></div>
-          <div><span>Summe aller Jahre</span><b>${fmtEuro(j.reduce((a, x) => a + x.kosten, 0))}</b><small>${j.length} ${j.length === 1 ? "Jahr" : "Jahre"} erfasst</small></div>
+          <div><span>Summe aller Jahre</span><b>${eur(j.reduce((a, x) => a + x.kosten, 0))}</b><small>${j.length} ${j.length === 1 ? "Jahr" : "Jahre"} erfasst</small></div>
         </div>
         ${j.length > 1 ? `<div class="kosten-chart">${svgKategorieChart(j.slice(-12), k)}</div>` : ""}
         ${fehlend.length ? `<p class="pos-hinweis">Lücke: für ${fehlend.join(", ")} ist kein Betrag erfasst. <button class="link-knopf" data-luecke="${fehlend[0]}">${fehlend[0]} ergänzen</button></p>` : ""}
         <table class="tabelle">
-          <thead><tr><th>Jahr</th><th class="zahl">Betrag</th><th class="zahl">Änderung</th><th></th>${k.einheit ? '<th class="zahl">Verbrauch</th>' : ""}<th>Notiz</th><th></th></tr></thead>
+          <thead><tr><th>Jahr</th><th class="zahl">Betrag</th><th class="zahl nur-breit">Änderung</th><th></th>${k.einheit ? '<th class="zahl nur-breit">Verbrauch</th>' : ""}<th class="nur-breit">Notiz</th><th></th></tr></thead>
           <tbody>${zeilen}</tbody>
         </table>
       </div>
@@ -2744,14 +2811,15 @@ function renderKosten() {
     </button>`).join("");
 
   // Tabelle: pro Jahr eine Summenzeile, darunter die einzelnen Positionen
+  const eur = euroFormat(liste.map((e) => e.kosten));
   const zeilen = summen.slice().reverse().map((s) => {
     const positionen = liste.filter((e) => e.jahr === s.jahr);
     const jahrZeile = `
     <tr class="jahr-zeile">
-      <td><strong>${s.jahr}</strong></td>
-      <td class="zahl">${s.verbrauch ? fmtZahl(s.verbrauch) + (k.einheit ? " " + k.einheit : "") : "–"}</td>
-      <td class="zahl"><strong class="${s.kosten < 0 ? "betrag-gut" : ""}">${fmtEuro(s.kosten)}</strong></td>
-      <td class="dezent">${s.anzahl > 1 ? s.anzahl + " Positionen" : ""}</td>
+      <td><strong>${s.jahr}</strong>${s.verbrauch ? `<div class="dezent nur-schmal">${fmtZahl(s.verbrauch)} ${k.einheit || ""}</div>` : ""}</td>
+      <td class="zahl nur-breit">${s.verbrauch ? fmtZahl(s.verbrauch) + (k.einheit ? " " + k.einheit : "") : "–"}</td>
+      <td class="zahl"><strong class="${s.kosten < 0 ? "betrag-gut" : ""}">${eur(s.kosten)}</strong></td>
+      <td class="dezent nur-breit">${s.anzahl > 1 ? s.anzahl + " Positionen" : ""}</td>
       <td>
         <div class="zeilen-aktionen">
           <button class="icon-knopf" data-neu-jahr="${s.jahr}" title="Position für ${s.jahr} hinzufügen">
@@ -2762,10 +2830,10 @@ function renderKosten() {
     </tr>`;
     const posZeilen = positionen.map((e) => `
     <tr class="pos-zeile">
-      <td class="pos-name">${esc(e.bezeichnung) || '<span class="dezent">Position</span>'}</td>
-      <td class="zahl dezent">${e.verbrauch ? fmtZahl(e.verbrauch) + (k.einheit ? " " + k.einheit : "") : ""}</td>
-      <td class="zahl ${e.kosten < 0 ? "betrag-gut" : ""}">${fmtEuro(e.kosten)}</td>
-      <td class="dezent">${esc(e.notiz || "")}</td>
+      <td class="pos-name">${esc(e.bezeichnung) || '<span class="dezent">Position</span>'}${e.verbrauch ? `<div class="dezent nur-schmal">${fmtZahl(e.verbrauch)} ${k.einheit || ""}</div>` : ""}${e.notiz ? `<div class="dezent nur-schmal">${esc(e.notiz)}</div>` : ""}</td>
+      <td class="zahl dezent nur-breit">${e.verbrauch ? fmtZahl(e.verbrauch) + (k.einheit ? " " + k.einheit : "") : ""}</td>
+      <td class="zahl ${e.kosten < 0 ? "betrag-gut" : ""}">${eur(e.kosten)}</td>
+      <td class="dezent nur-breit">${esc(e.notiz || "")}</td>
       <td>
         <div class="zeilen-aktionen">
           <button class="icon-knopf" data-bearbeiten="${e.id}" title="Bearbeiten">${STIFT_ICON}</button>
@@ -2792,7 +2860,7 @@ function renderKosten() {
         ${liste.length && kostenAnsicht === "position" ? kostenPositionsAnsicht(k, liste) : liste.length ? `<div class="kosten-chart">${svgKategorieChart(summen.slice(-10), k)}</div>
         ${k.einheit && liste.some((e) => e.verbrauch) ? `<p style="font-size:.78rem;color:var(--tinte-weich);margin:-10px 0 16px;">Balken = Jahressumme · gestrichelte Linie = Verbrauch in ${k.einheit} (Einspeisung als Minus)</p>` : ""}
         <table class="tabelle">
-          <thead><tr><th>Jahr / Position</th><th class="zahl">Verbrauch</th><th class="zahl">Kosten</th><th>Notiz</th><th></th></tr></thead>
+          <thead><tr><th>Jahr / Position</th><th class="zahl nur-breit">Verbrauch</th><th class="zahl">Kosten</th><th class="nur-breit">Notiz</th><th></th></tr></thead>
           <tbody>${zeilen}</tbody>
         </table>` : `
         <div class="leer-zustand">
@@ -2905,7 +2973,7 @@ function renderWartung() {
     const thumbs = (w.bilder || []).slice(0, 3).map((id) =>
       `<img class="mini-thumb" data-datei-id="${id}" alt="">`).join("");
     return `
-    <div class="wartung-karte" data-id="${w.id}">
+    <div class="wartung-karte" role="button" tabindex="0" data-id="${esc(w.id)}">
       <div class="wartung-karte-kopf">
         <h4>${esc(w.titel)}</h4>
         <span class="abzeichen gold">${esc(w.intervall)}</span>
@@ -2925,9 +2993,10 @@ function renderWartung() {
 
   const sonderZeilen = sonderSortiert.map((s) => `
     <tr>
-      <td><strong>${esc(s.titel)}</strong>${s.notiz ? `<div style="font-size:.8rem;color:var(--tinte-weich)">${esc(s.notiz)}</div>` : ""}</td>
-      <td>${s.jahr}</td>
-      <td><span class="abzeichen ${statusKlasse[s.status] || "grau"}">${esc(s.status)}</span></td>
+      <td><strong>${esc(s.titel)}</strong>${s.notiz ? `<div style="font-size:.8rem;color:var(--tinte-weich)">${esc(s.notiz)}</div>` : ""}
+        <div class="nur-schmal" style="margin-top:4px;"><span class="dezent">${s.jahr}</span> <span class="abzeichen ${statusKlasse[s.status] || "grau"}">${esc(s.status)}</span></div></td>
+      <td class="nur-breit">${s.jahr}</td>
+      <td class="nur-breit"><span class="abzeichen ${statusKlasse[s.status] || "grau"}">${esc(s.status)}</span></td>
       <td class="zahl"><strong>${s.kosten ? fmtEuro(s.kosten) : "–"}</strong></td>
       <td>
         <div class="zeilen-aktionen">
@@ -2967,7 +3036,7 @@ function renderWartung() {
     ${daten.sonder.length ? `
     <div class="kosten-panel" style="padding:10px 18px;">
       <table class="tabelle">
-        <thead><tr><th>Vorhaben</th><th>Jahr</th><th>Status</th><th class="zahl">Geschätzte Kosten</th><th></th></tr></thead>
+        <thead><tr><th>Vorhaben</th><th class="nur-breit">Jahr</th><th class="nur-breit">Status</th><th class="zahl"><span class="nur-breit">Geschätzte </span>Kosten</th><th></th></tr></thead>
         <tbody>${sonderZeilen}</tbody>
       </table>
     </div>` : ""}
@@ -2978,8 +3047,10 @@ function renderWartung() {
   const leerKnopf = document.getElementById("btn-wartung-leer");
   if (leerKnopf) leerKnopf.addEventListener("click", () => oeffneWartungDialog(null));
 
-  wurzel.querySelectorAll(".wartung-karte").forEach((karte) =>
-    karte.addEventListener("click", () => zeigeWartungDetail(karte.dataset.id)));
+  wurzel.querySelectorAll(".wartung-karte").forEach((karte) => {
+    karte.addEventListener("click", () => zeigeWartungDetail(karte.dataset.id));
+    karte.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); zeigeWartungDetail(karte.dataset.id); } });
+  });
 
   document.getElementById("btn-sonder-neu").addEventListener("click", () => oeffneSonderDialog(null));
 
@@ -3048,9 +3119,9 @@ document.getElementById("wartung-bilder").addEventListener("change", (e) => {
 document.getElementById("form-wartung").addEventListener("submit", async () => {
   // neue Bilder dauerhaft speichern
   const neueIds = [];
-  for (const f of wartungNeueBilder) {
-    neueIds.push(await dateiSpeichern(f, f.name, f.type));
-  }
+  try {
+    for (const f of wartungNeueBilder) neueIds.push(await dateiSpeichern(f, f.name, f.type));
+  } catch (err) { dateiFehler(err); }   // der Text der Anleitung wird trotzdem gespeichert
   const bilder = [...wartungVorhandeneBilder, ...neueIds];
 
   const eintrag = {
@@ -3116,7 +3187,7 @@ async function zeigeWartungDetail(id) {
   });
 
   box.querySelector("#btn-detail-erledigt").addEventListener("click", () => {
-    w.zuletzt = new Date().toISOString().slice(0, 10);
+    w.zuletzt = isoTag(new Date());
     speichern();
     dlg.close();
     renderWartung();
@@ -3242,13 +3313,14 @@ function renderAblage() {
       const d = daten.dokumente.find((x) => x.id === b.dataset.oeffnen);
       const url = await dateiURL(d.dateiId);
       if (url) window.open(url, "_blank");
+      else alert("Die Datei zu diesem Eintrag ist auf diesem Gerät nicht vorhanden.\n\nStelle eine Sicherung wieder her, die das Dokument enthält.");
     }));
 
   wurzel.querySelectorAll("[data-herunterladen]").forEach((b) =>
     b.addEventListener("click", async () => {
       const d = daten.dokumente.find((x) => x.id === b.dataset.herunterladen);
       const rec = await dateiLaden(d.dateiId);
-      if (!rec) return;
+      if (!rec) { alert("Die Datei zu diesem Eintrag ist auf diesem Gerät nicht vorhanden."); return; }
       const a = document.createElement("a");
       a.href = URL.createObjectURL(rec.blob);
       a.download = rec.name || d.name;
@@ -3285,7 +3357,9 @@ document.getElementById("form-dokument").addEventListener("submit", async (e) =>
   const wunschName = document.getElementById("dokument-name").value.trim();
 
   for (const f of dateien) {
-    const dateiId = await dateiSpeichern(f, f.name, f.type);
+    let dateiId;
+    try { dateiId = await dateiSpeichern(f, f.name, f.type); }
+    catch (err) { dateiFehler(err); break; }
     daten.dokumente.push({
       id: uid(),
       name: dateien.length === 1 && wunschName ? wunschName : f.name,
@@ -3526,9 +3600,12 @@ const vorschlagQueue = [];
 
 let vorschlagModus = { typ: "kosten" }; // oder { typ: "projekt", projektId }
 
+let vorschlagLaeuft = false;   // während eine Rechnung gelesen wird, warten weitere in der Schlange
+
 async function naechsterVorschlag() {
   const dlg = document.getElementById("dlg-vorschlag");
-  if (dlg.open || !vorschlagQueue.length) return;
+  if (vorschlagLaeuft || dlg.open || !vorschlagQueue.length) return;
+  vorschlagLaeuft = true;
   const { datei, anzeigeName, modus } = vorschlagQueue.shift();
   vorschlagModus = modus || { typ: "kosten" };
 
@@ -3545,6 +3622,8 @@ async function naechsterVorschlag() {
     analyse.fehler = err.message;
   }
 
+  vorschlagLaeuft = false;
+  if (vorschlagModus.typ === "projekt" && !daten.projekte.some((p) => p.id === vorschlagModus.projektId)) vorschlagModus = { typ: "kosten" };
   fuelleVorschlagDialog(analyse, anzeigeName);
   dlg.showModal();
 }
@@ -3580,7 +3659,7 @@ function fuelleVorschlagDialog(analyse, anzeigeName) {
 
     document.getElementById("vorschlag-quelle").textContent =
       `Aus „${anzeigeName}" für Projekt „${projekt.name}" – bitte prüfen und freigeben.`;
-    document.getElementById("vorschlag-datum").value = analyse.datum || new Date().toISOString().slice(0, 10);
+    document.getElementById("vorschlag-datum").value = analyse.datum || isoTag(new Date());
     document.getElementById("vorschlag-zahler").value = letzterZahler(projekt);
     fuelleZahlerListe(projekt);
     document.getElementById("vorschlag-bezeichnung").value = anzeigeName.replace(/\.[^.]+$/, "");
@@ -3640,7 +3719,7 @@ document.getElementById("form-vorschlag").addEventListener("submit", () => {
     projekt.positionen.push({
       id: uid(),
       gewerkId: document.getElementById("vorschlag-gewerk").value,
-      datum: document.getElementById("vorschlag-datum").value || new Date().toISOString().slice(0, 10),
+      datum: document.getElementById("vorschlag-datum").value || isoTag(new Date()),
       bezeichnung: document.getElementById("vorschlag-bezeichnung").value.trim(),
       betrag: parseFloat(document.getElementById("vorschlag-kosten").value) || 0,
       zahler: document.getElementById("vorschlag-zahler").value.trim(),
@@ -3783,13 +3862,14 @@ function renderGrossprojekte() {
 
   // Positionen (neueste zuerst)
   const positionen = projekt.positionen.slice().sort((a, b) => (b.datum || "").localeCompare(a.datum || ""));
+  const eur = euroFormat(positionen.map((x) => x.betrag));
   const positionsZeilen = positionen.map((x) => `
     <tr>
       <td>${fmtDatum(x.datum)}</td>
       <td>${esc(gewerkName(projekt, x.gewerkId))}</td>
       <td>${esc(x.bezeichnung || "")}${x.notiz ? `<div class="dezent">${esc(x.notiz)}</div>` : ""}</td>
       <td>${esc(x.zahler || "")}</td>
-      <td class="zahl"><strong>${fmtEuro(x.betrag)}</strong></td>
+      <td class="zahl"><strong>${eur(x.betrag)}</strong></td>
       <td>
         <div class="zeilen-aktionen">
           <button class="icon-knopf" data-position-bearbeiten="${x.id}" title="Bearbeiten">${STIFT_ICON}</button>
@@ -3968,7 +4048,7 @@ function oeffneGpPositionDialog(pos) {
   document.getElementById("dlg-gp-position-titel").textContent = pos ? "Position bearbeiten" : "Position erfassen";
   document.getElementById("gp-position-gewerk").innerHTML = projekt.gewerke.map((g) =>
     `<option value="${g.id}" ${pos && pos.gewerkId === g.id ? "selected" : ""}>${esc(g.name)}</option>`).join("");
-  document.getElementById("gp-position-datum").value = pos ? pos.datum : new Date().toISOString().slice(0, 10);
+  document.getElementById("gp-position-datum").value = pos ? pos.datum : isoTag(new Date());
   document.getElementById("gp-position-betrag").value = pos ? pos.betrag : "";
   document.getElementById("gp-position-bezeichnung").value = pos ? (pos.bezeichnung || "") : "";
   document.getElementById("gp-position-zahler").value = pos ? (pos.zahler || "") : letzterZahler(projekt);
@@ -4006,7 +4086,9 @@ document.getElementById("gp-rechnung-datei").addEventListener("change", async (e
   e.target.value = "";
   if (!projekt || !dateien.length) return;
   for (const f of dateien) {
-    const dateiId = await dateiSpeichern(f, f.name, f.type);
+    let dateiId;
+    try { dateiId = await dateiSpeichern(f, f.name, f.type); }
+    catch (err) { dateiFehler(err); break; }
     daten.dokumente.push({
       id: uid(), name: f.name, kategorie: "Rechnungen",
       datum: new Date().toISOString(), dateiId, groesse: f.size, typ: f.type,
@@ -4087,7 +4169,7 @@ function exportiereProjektHTML() {
 
   dateiHerunterladen(
     new Blob([html], { type: "text/html" }),
-    `Projektauswertung-${p.name.replace(/[^\wäöüÄÖÜß-]+/g, "_")}-${new Date().toISOString().slice(0, 10)}.html`
+    `Projektauswertung-${p.name.replace(/[^\wäöüÄÖÜß-]+/g, "_")}-${isoTag(new Date())}.html`
   );
 }
 
@@ -4134,18 +4216,31 @@ async function baueSicherung() {
 
 // eine Sicherung übernehmen: Dateispeicher ersetzen und Daten laden
 async function sicherungAnwenden(sicherung) {
-  const db = await oeffneDB();
-  await new Promise((res) => {
-    const tx = db.transaction("dateien", "readwrite");
-    tx.objectStore("dateien").clear();
-    tx.oncomplete = res;
-  });
-  urlCache.clear();
-  for (const d of (sicherung.dateien || [])) {
-    await dateiSpeichern(base64ZuBlob(d.base64, d.typ), d.name, d.typ, d.id);
+  if (!sicherung || !sicherung.daten || typeof sicherung.daten !== "object" || !sicherung.daten.kosten) {
+    throw new Error("Die Sicherung ist unvollständig. Deine bisherigen Daten bleiben unverändert.");
   }
-  daten = normalisiere(Object.assign(leereDaten(), sicherung.daten));
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(daten)); // ohne „stand" zu überschreiben
+  // Alles vorbereiten, bevor etwas ersetzt wird – eine beschädigte Datei darf den Bestand nicht löschen
+  const neu = normalisiere(Object.assign(leereDaten(), sicherung.daten));
+  let dateien;
+  try { dateien = (sicherung.dateien || []).map((d) => ({ id: d.id, blob: base64ZuBlob(d.base64, d.typ), name: d.name, typ: d.typ })); }
+  catch (e) { throw new Error("Die Sicherung enthält ein beschädigtes Dokument. Deine bisherigen Daten bleiben unverändert."); }
+  const db = await oeffneDB();
+  const vorher = localStorage.getItem(STORAGE_KEY);
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(neu)); // ohne „stand" zu überschreiben
+  try {
+    await new Promise((res, rej) => {
+      const tx = db.transaction("dateien", "readwrite"), lager = tx.objectStore("dateien");
+      tx.oncomplete = res;
+      tx.onerror = tx.onabort = () => rej(tx.error || new Error("Speicher voll"));
+      lager.clear();
+      dateien.forEach((d) => lager.put(d));
+    });
+  } catch (e) {
+    if (vorher === null) localStorage.removeItem(STORAGE_KEY); else localStorage.setItem(STORAGE_KEY, vorher);
+    throw e;
+  }
+  [...urlCache.keys()].forEach(urlVergessen);
+  daten = neu;
 }
 
 // ----- JSON-Sicherung exportieren -----
@@ -4156,7 +4251,7 @@ document.getElementById("btn-export").addEventListener("click", async () => {
     const sicherung = await baueSicherung();
     dateiHerunterladen(
       new Blob([JSON.stringify(sicherung)], { type: "application/json" }),
-      `Hausverwaltung-Sicherung-${new Date().toISOString().slice(0, 10)}.json`
+      `Hausverwaltung-Sicherung-${isoTag(new Date())}.json`
     );
   } catch (err) {
     alert("Sicherung fehlgeschlagen: " + err.message);
@@ -4183,13 +4278,15 @@ document.getElementById("btn-app-speichern").addEventListener("click", async () 
     const lb = klon.querySelector("#lightbox-bild");
     if (lb) lb.removeAttribute("src");
     klon.querySelectorAll("dialog[open]").forEach((d) => d.removeAttribute("open"));
+    klon.querySelector("#btn-app-speichern").removeAttribute("disabled"); // sonst wäre der Knopf in der neuen Datei gesperrt
+    klon.querySelectorAll("script[src], .speicher-warnung, .strom-tip").forEach((el) => el.remove());
     // Daten einbetten
     klon.querySelector("#eingebettete-daten").textContent = jsonText;
 
     const html = "<!DOCTYPE html>\n<html lang=\"de\">\n" + klon.innerHTML + "\n</html>";
     dateiHerunterladen(
       new Blob([html], { type: "text/html" }),
-      `Hausverwaltung-${new Date().toISOString().slice(0, 10)}.html`
+      `Hausverwaltung-${isoTag(new Date())}.html`
     );
     alert("App-Datei gespeichert.\n\nDiese HTML-Datei enthält jetzt alle deine Daten. Kopiere sie auf ein anderes Gerät oder öffne sie in einem anderen Browser – deine Daten sind sofort da.\n\nTipp: Speichere nach größeren Änderungen einfach eine neue App-Datei.");
   } catch (err) {
@@ -4314,12 +4411,9 @@ function demoDatenLaden() {
 
 // ===== Alles rendern & Start =====
 function renderAlles() {
-  renderDashboard();
-  renderKosten();
-  renderWartung();
-  renderGrossprojekte();
-  renderAblage();
-  renderStrom();
+  // Sichtbaren Bereich sofort zeichnen, die übrigen erst beim Öffnen
+  document.querySelectorAll(".view").forEach((v) => veraltet.add(v.id.slice(5)));
+  zeichneFallsVeraltet(document.querySelector(".view.aktiv").id.slice(5));
 }
 
 // in die Datei eingebackene Daten auslesen (falls vorhanden)
@@ -4374,6 +4468,7 @@ async function initApp() {
     }
   } catch (e) {
     console.error("Start mit eingebetteten Daten fehlgeschlagen:", e);
+    alert("Die Daten aus dieser App-Datei konnten nicht geladen werden.\n\n" + e.message);
   }
   renderAlles();
   setTimeout(stromAutoAbruf, 1500);
@@ -4421,8 +4516,8 @@ function fmtTagKurz(s) { const d = ausIso(s); return `${d.getDate()}.${d.getMont
 function fmtTagLang(s) { const d = ausIso(s); return `${String(d.getDate()).padStart(2, "0")}.${String(d.getMonth() + 1).padStart(2, "0")}.${d.getFullYear()}`; }
 function fmtUhr(slot) { return `${String(Math.floor(slot / 4)).padStart(2, "0")}:${String((slot % 4) * 15).padStart(2, "0")}`; }
 
-const _kwh0 = new Intl.NumberFormat("de-AT", { maximumFractionDigits: 0 });
-const _kwh1 = new Intl.NumberFormat("de-AT", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const _kwh0 = new Intl.NumberFormat("de-DE", { maximumFractionDigits: 0 });
+const _kwh1 = new Intl.NumberFormat("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 function fmtKwh(n) { return (Math.abs(n) >= 100 ? _kwh0 : _kwh1).format(n) + " kWh"; }
 function fmtWatt(w) { return w >= 1000 ? _kwh1.format(w / 1000) + " kW" : _kwh0.format(w) + " W"; }
 function fmtCent(c) { return _kwh1.format(c) + " ct"; }
@@ -4680,7 +4775,6 @@ async function stromAbruf({ still = false } = {}) {
     stromAbrufLaeuft = false;
     document.getElementById("strom-abruf-fertig").textContent = "Schließen";
     renderStrom();
-    if (document.getElementById("view-dashboard")) renderDashboard();
   }
 }
 
@@ -4796,7 +4890,7 @@ const VERGLEICH_FARBEN = ["#3a7bd5", "#e08a2c", "#2e9e6a", "#c94f86", "#8064c9",
 const _nf = {};
 function nf(v, stellen = 0) {
   if (v == null || Number.isNaN(v)) return "–";
-  return (_nf[stellen] = _nf[stellen] || new Intl.NumberFormat("de-AT", { minimumFractionDigits: stellen, maximumFractionDigits: stellen })).format(v);
+  return (_nf[stellen] = _nf[stellen] || new Intl.NumberFormat("de-DE", { minimumFractionDigits: stellen, maximumFractionDigits: stellen })).format(v).replace("-", "−");
 }
 function cssVar(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
 // Farben dürfen als CSS-Variable ("--strom") angegeben werden – aufgelöst wird erst beim Zeichnen
@@ -4927,13 +5021,27 @@ class StromXY {
     return this;
   }
 
-  zoomTo(a, b, still = false) {
+  // Trackpad-Gesten liefern sehr viele Ereignisse: höchstens einmal je Bildaufbau zeichnen und auswerten
+  zoomGebuendelt(a, b) {
+    this.dom = this.begrenze(a, b);
+    if (this.wartet) return;
+    this.wartet = requestAnimationFrame(() => {
+      this.wartet = 0;
+      if (this.host.isConnected) this.zoomTo(this.dom[0], this.dom[1]);
+    });
+  }
+
+  begrenze(a, b) {
     const [v0, v1] = this.voll;
     const minSpanne = this.o.minSpanne || (v1 - v0) / 5000;
     if (b - a < minSpanne) { const m = (a + b) / 2; a = m - minSpanne / 2; b = m + minSpanne / 2; }
     if (a < v0) { b += v0 - a; a = v0; }
     if (b > v1) { a -= b - v1; b = v1; }
-    this.dom = [Math.max(a, v0), Math.min(b, v1)];
+    return [Math.max(a, v0), Math.min(b, v1)];
+  }
+
+  zoomTo(a, b, still = false) {
+    this.dom = this.begrenze(a, b);
     this.zeichne();
     if (!still && this.o.onZoom) this.o.onZoom(this.dom);
   }
@@ -5115,16 +5223,36 @@ class StromXY {
       };
       window.addEventListener("mouseup", los);
     });
+    // Handy/iPad: waagrecht ziehen = vergrößern, senkrecht scrollt die Seite weiter
+    if (this.o.zoom) {
+      let von = null;
+      const grenze = (ev) => Math.max(this.rand.l, Math.min(pos(ev), this.rand.l + this.pw));
+      const ende = (ev) => {
+        if (von == null) return;
+        const p = grenze(ev), a = von; von = null;
+        this.auswahlEl.style.display = "none";
+        if (ev.type === "pointerup" && Math.abs(p - a) > 12) this.zoomTo(inv(Math.min(a, p)), inv(Math.max(a, p)));
+      };
+      fl.style.touchAction = "pan-y";
+      fl.addEventListener("pointerdown", (ev) => { if (ev.pointerType !== "mouse" && ev.isPrimary) von = grenze(ev); });
+      fl.addEventListener("pointermove", (ev) => {
+        if (von == null || ev.pointerType === "mouse") return;
+        const p = grenze(ev);
+        Object.assign(this.auswahlEl.style, { display: "block", left: Math.min(von, p) + "px", width: Math.abs(p - von) + "px" });
+      });
+      fl.addEventListener("pointerup", ende);
+      fl.addEventListener("pointercancel", ende);
+    }
     fl.addEventListener("dblclick", () => { if (this.o.zoom) this.zoomTo(this.voll[0], this.voll[1]); });
     fl.addEventListener("wheel", (ev) => {
       if (!this.o.zoom) return;
       const [a, b] = this.dom, spanne = b - a;
       if (ev.ctrlKey) {                         // Trackpad: mit zwei Fingern zoomen
         const mitte = inv(pos(ev)), k = Math.exp(ev.deltaY * 0.01);
-        this.zoomTo(mitte - (mitte - a) * k, mitte + (b - mitte) * k);
+        this.zoomGebuendelt(mitte - (mitte - a) * k, mitte + (b - mitte) * k);
       } else if (Math.abs(ev.deltaX) > Math.abs(ev.deltaY) && (a > this.voll[0] || b < this.voll[1])) {
         const d = (ev.deltaX / this.pw) * spanne;   // waagrecht wischen = verschieben
-        this.zoomTo(a + d, b + d);
+        this.zoomGebuendelt(a + d, b + d);
       } else return;
       ev.preventDefault();
     }, { passive: false });
@@ -5524,6 +5652,7 @@ function delta(a, b, text) {
   if (!b) return "";
   const p = ((a - b) / b) * 100;
   const gut = stromReihe === "einspeisung" ? p > 0 : p < 0;
+  if (Math.abs(p) < 0.5) return `<span class="delta-neutral">± 0 %</span> ${text}`;
   return `<span class="${gut ? "delta-minus" : "delta-plus"}">${p > 0 ? "▲" : "▼"} ${nf(Math.abs(p))} %</span> ${text}`;
 }
 
@@ -5538,9 +5667,9 @@ function zeigeUebersicht(ziel, S) {
   const [f0, t0] = zeitraumVon("ue", S, 365);
   const istBezug = stromReihe === "bezug";
   ziel.innerHTML = `<div id="ue-rb"></div><div class="strom-kennzahlen" id="ue-kpis"></div><p class="strom-preiszeile" id="ue-preis"></p>
-    ${karte("ue-tage", "Energie je Tag", "Balken = kWh pro Tag, Linie = Durchschnitt der letzten 7 Tage. Bereich mit der Maus ziehen = vergrößern, Doppelklick = alles.")}
+    ${karte("ue-tage", "Energie je Tag", "Balken = kWh pro Tag, Linie = Durchschnitt der letzten 7 Tage. Bereich waagrecht ziehen = vergrößern, Doppelklick = alles.")}
     <div class="strom-raster2">${karte("ue-monate", "Energie je Monat", "Summe in kWh – grau: gleicher Monat ein Jahr davor")}${karte("ue-wt", "Ø Energie je Wochentag", "Durchschnitt aller Tage im Zeitraum")}</div>
-    ${karte("ue-kal", "Kalender", "Tagesenergie – Maus darüber für Details")}
+    ${karte("ue-kal", "Kalender", "Tagesenergie – Tag antippen oder Maus darüber für Details")}
     ${istBezug ? karte("ue-grund", "Grundlast", "Kleinste Stunden-Leistung in der Nacht (22–6 Uhr) je Tag; kräftige Linie = Wochenmittel. Typisch: Kühlgeräte, Router, Pumpen, Standby.") : ""}`;
   const xs = S.tage.map((t) => t.dt.getTime() + TAG_MS / 2), ys = S.tage.map((t) => t.kwh);
   const mittel7 = S.tage.map((t, i) => { let s = 0, n = 0; for (let j = i; j >= 0 && S.tage[j].dt > t.dt - 7 * TAG_MS; j--) { s += S.tage[j].kwh; n++; } return s / n; });
@@ -5614,7 +5743,7 @@ function zeigeUebersicht(ziel, S) {
 
 function zeigeVerlauf(ziel, S) {
   const [f0, t0] = zeitraumVon("ve", S, 7);
-  ziel.innerHTML = `<div id="ve-rb"></div>${karte("ve-xy", "Leistungsverlauf (15 Minuten)", "Mittlere Leistung je Viertelstunde in kW. Bereich mit der Maus ziehen = vergrößern, Doppelklick = alles. Auf dem Trackpad mit zwei Fingern zoomen, waagrecht wischen = verschieben.")}
+  ziel.innerHTML = `<div id="ve-rb"></div>${karte("ve-xy", "Leistungsverlauf (15 Minuten)", "Mittlere Leistung je Viertelstunde in kW. Bereich waagrecht ziehen = vergrößern, Doppelklick = alles. Auf dem Trackpad mit zwei Fingern zoomen, waagrecht wischen = verschieben.")}
     <div class="strom-statistik" id="ve-stat"></div>`;
   const reihen = [{ name: einheitText(), typ: "linie", farbe: stromFarbe(), breite: 1.3, flaeche: 0.16, xs: S.tms, ys: S.qhv, luecke: 2 * VIERTEL_MS, tipWert: (v) => nf(v, 2) + " kW" }];
   if (stromReihe === "bezug") {
@@ -5791,7 +5920,7 @@ function zeigeNetz(ziel) {
       <div class="netz-ergebnis" id="ne-ergebnis"></div>
     </div>
     ${karte("ne-monate", "Monatsspitzen", "Höchste Viertelstunde je Monat – sie bestimmt den Leistungspreis. Grauer Balken: die Spitze, wenn der Tag mit dem Höchstwert anders verlaufen wäre (zweithöchster Tag). Ein großer Abstand heißt: ein einzelnes Ereignis treibt die Kosten.")}
-    ${karte("ne-tag", '<span id="ne-tag-titel">Spitzentag</span>', "Verlauf des Tages mit der Monatsspitze – Monat in der Tabelle unten anklicken. So erkennen Sie, welche Geräte gleichzeitig liefen.")}
+    ${karte("ne-tag", '<span id="ne-tag-titel">Spitzentag</span>', "Verlauf des Tages mit der Monatsspitze – Monat in der Tabelle unten anklicken. So erkennst du, welche Geräte gleichzeitig liefen.")}
     <div class="strom-raster2">${karte("ne-sommer", "Sommer (April–September): Ø Leistung je Stunde", "Grün = günstiges Zeitfenster 10–16 Uhr")}${karte("ne-winter", "Winter (Oktober–März): Ø Leistung je Stunde", "Grün = günstiges Zeitfenster 23–5 Uhr (ab Oktober 2027)")}</div>
     ${karte("ne-tabelle", "Monate im Überblick", "", `<button type="button" class="knopf-sekundaer knopf-klein" id="ne-csv">CSV exportieren</button>`)}`;
 
@@ -6281,7 +6410,6 @@ async function stromDateienImportieren(dateien) {
   zeigeStromImportErgebnis({ berichte, neu, aktualisiert, erster, letzter,
     einsp: Object.keys(alle.einspeisung).length });
   renderStrom();
-  if (erster && document.getElementById("view-dashboard")) renderDashboard();
 }
 
 function zeigeStromImportErgebnis({ berichte, neu, aktualisiert, erster, letzter, einsp }) {
@@ -6311,6 +6439,7 @@ function stromDateiWaehlen() {
 async function renderStrom() {
   const wurzel = document.getElementById("view-strom");
   if (!wurzel) return;
+  if (!wurzel.classList.contains("aktiv")) { veraltet.add("strom"); return; }   // z. B. automatischer Abruf im Hintergrund
   const sm = daten.smartmeter;
   const app = istMacApp();
   if (app && stromZugangVorhanden === null) {
